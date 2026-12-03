@@ -35,7 +35,10 @@ DISTRICTS: dict[str, tuple[float, float]] = {
     "Monaragala": (6.8728, 81.3507),
     "Ratnapura": (6.6828, 80.3992),
     "Kegalle": (7.2513, 80.3464),
+    "Mahaweli H": (8.1500, 80.3000),
+    "Udawalawe": (6.4300, 80.8500),
 }
+"""Mahaweli System H and Udawalawe are irrigation systems that DCS reports as their own rows."""
 
 ALIASES: dict[str, str] = {
     "moneragala": "Monaragala",
@@ -61,6 +64,10 @@ ALIASES: dict[str, str] = {
     "ampara": "Ampara",
     "digamadulla": "Ampara",
     "kalmunai": "Kalmunai",
+    "mahawelih": "Mahaweli H",
+    "mahaweli": "Mahaweli H",
+    "udawalawe": "Udawalawe",
+    "uda walawe": "Udawalawe",
 }
 
 
