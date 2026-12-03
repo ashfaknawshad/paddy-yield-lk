@@ -1,8 +1,12 @@
 """Download DCS paddy statistics PDFs (extent, yield and production by district).
 
+The DCS index page links to one viewer page per season, and each viewer page embeds
+the PDF in an iframe. The resolved metric-unit PDF URLs (43 seasons, 2004/05 Maha to
+2025/26 Maha) are listed in configs/dcs_pdf_urls.txt.
+
 Usage:
-    python -m src.download_dcs                 # scrape the DCS index page
-    python -m src.download_dcs --urls urls.txt # or download a list of PDF URLs
+    python -m src.download_dcs
+    python -m src.download_dcs --urls other_list.txt
 
 The DCS site sometimes refuses connections from outside Sri Lanka, so run this
 from a Sri Lankan connection. If the index page layout changes, open the page in
@@ -21,7 +25,10 @@ import requests
 
 from src.utils import load_config, parse_season, project_path
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (paddy-yield-lk academic project)"}
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+    "Referer": "https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics",
+}
 PDF_HREF = re.compile(r"""href\s*=\s*["']([^"']+?\.pdf)["']""", re.IGNORECASE)
 
 
@@ -63,15 +70,12 @@ def download(urls: list[str], out_dir: Path, delay: float) -> tuple[int, int, li
 def main() -> None:
     cfg = load_config()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--urls", type=Path, help="text file with one PDF URL per line")
+    parser.add_argument("--urls", type=Path, default=Path("configs/dcs_pdf_urls.txt"),
+                        help="text file with one PDF URL per line")
     args = parser.parse_args()
 
-    if args.urls:
-        urls = [u.strip() for u in args.urls.read_text().splitlines() if u.strip()]
-    else:
-        html = requests.get(cfg["dcs"]["index_url"], headers=HEADERS, timeout=60).text
-        urls = find_pdf_links(html, cfg["dcs"]["base_url"])
-    print(f"found {len(urls)} paddy PDF links")
+    urls = [u.strip() for u in args.urls.read_text().splitlines() if u.strip() and not u.startswith("#")]
+    print(f"{len(urls)} PDF URLs from {args.urls}")
 
     out_dir = project_path(cfg["paths"]["raw_pdfs"] + "/x").parent
     ok, skipped, failed = download(urls, out_dir, cfg["dcs"]["request_delay_seconds"])

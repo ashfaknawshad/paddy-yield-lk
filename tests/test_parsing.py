@@ -15,6 +15,9 @@ from src.weather import to_seasonal
         ("2018_19Maha.pdf", Season("Maha", 2019)),
         ("PADDY STATISTICS - BY DISTRICT - 2009  YALA  SEASON", Season("Yala", 2009)),
         ("MAHA SEASON 2016/2017", Season("Maha", 2017)),
+        ("201718Maha_Metric.pdf", Season("Maha", 2018)),
+        ("maha2015-16--metricunits.pdf", Season("Maha", 2016)),
+        ("2014yala(MT).pdf", Season("Yala", 2014)),
         ("no season here", None),
     ],
 )

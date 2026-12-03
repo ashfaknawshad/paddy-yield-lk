@@ -53,6 +53,7 @@ _SEASON_RE_REV = re.compile(
 
 def parse_season(text: str) -> Season | None:
     """Parse a season from a file name, URL or table title."""
+    text = re.sub(r"((?:19|20)\d{2})(\d{2})(?=\s*maha)", r"\1_\2", text, flags=re.IGNORECASE)
     m = _SEASON_RE.search(text) or _SEASON_RE_REV.search(text)
     if not m:
         return None
