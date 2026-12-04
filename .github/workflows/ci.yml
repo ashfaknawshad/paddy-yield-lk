@@ -15,5 +15,11 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: ruff check .
-      - run: pytest -q
+      - name: Lint
+        run: ruff check .
+      - name: Unit, data and model tests
+        run: pytest -q
+      - name: Re-parse PDFs and validate the dataset
+        run: |
+          python -m src.parse_dcs
+          python -m src.build_dataset

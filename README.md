@@ -1,87 +1,116 @@
 # Paddy Yield LK 🌾
 
-**District-level paddy (rice) yield forecasting for Sri Lanka**, built from official Department of Census and Statistics (DCS) crop-cutting survey data and NASA POWER seasonal weather.
+**District-level paddy (rice) yield forecasting for Sri Lanka**, built from 43 seasons (2004/05–2025/26) of official Department of Census and Statistics (DCS) crop-cutting survey data and NASA POWER seasonal weather.
 
-Given a district, an irrigation scheme (major / minor / rainfed), a season (Maha / Yala), the planned sown extent and the expected seasonal weather, the model predicts the **average yield (kg/ha)** with a **prediction interval**, and from that the expected production.
-
-> Rice is Sri Lanka's staple food. Better early estimates of district yields help plan imports, storage, fertiliser distribution and support for farmers, especially after shocks such as the 2021/22 fertiliser policy change and the 2022 economic crisis.
+Pick a district, an irrigation scheme (major / minor / rainfed), a season (Maha / Yala), the sown extent and the expected rainfall. The app predicts the **average yield (kg/ha)** with an **80% prediction range**, the expected production, and **why** the model made that prediction.
 
 | | Link |
 |---|---|
-| 📦 Dataset | _coming soon (Kaggle / Hugging Face)_ |
-| 🚀 Live app | _coming soon_ |
-| 📄 Report | _coming soon_ |
+| 🚀 Live app | **<APP_URL>** |
+| 📦 Dataset | [`data/processed/paddy_yield_lk.csv`](data/processed/paddy_yield_lk.csv) · [data card](DATA_CARD.md) <KAGGLE_URL> |
+| 🐳 Container | `ghcr.io/ashfaknawshad/paddy-yield-lk:latest` |
 
----
+## Why it matters
 
-## Project status
+Rice is Sri Lanka's staple food, grown on up to about 0.8 million hectares in a Maha season, mostly by smallholder farmers. Early, district-level estimates of yield help plan imports and buffer stocks, fertiliser and seed distribution, and support for farmers. The 2021/22 chemical-fertiliser ban, when the national Maha yield fell by about 37% (4,492 to 2,819 kg/ha), showed how costly a surprise can be.
 
-- [x] Repository structure, configuration and CI
-- [x] DCS PDF downloader and parser (with automatic consistency checks)
-- [x] NASA POWER weather download and seasonal aggregation
-- [ ] Merge, feature engineering and data validation
-- [ ] Dataset published with data card
-- [ ] Baselines (seasonal naive, linear regression)
-- [ ] LightGBM and CatBoost with Optuna tuning, time-based validation
-- [ ] Prediction intervals (quantile models) and SHAP explanations
-- [ ] FastAPI service and Streamlit app
-- [ ] Docker, CI/CD and public deployment
-- [ ] Drift monitoring and season-release retraining workflow
+## Results
 
-## Data sources
+Time-based split (never random): train 2004/05 Maha–2018 Yala, validation 2018/19 Maha–2021 Yala, test 2021/22 Maha–2025/26 Maha.
 
-| Source | What it provides |
+<RESULTS_TABLE>
+
+- The tuned gradient-boosting models beat both baselines on every test season after the 2021/22 shock.
+- The 2021/22 fertiliser-ban season had no precedent in the training data, so every model misses it; it is reported separately.
+- The 80% interval uses LightGBM quantile models plus a split-conformal correction learned on the validation seasons.
+
+## How it works
+
+```
+DCS season PDFs ──► parse_dcs.py ──► tidy table (season × district × scheme)
+                                        │  checks: parts sum to totals, production = nett area × yield,
+                                        │  all 43 seasons reconcile with the official Sri Lanka totals
+NASA POWER API ──► weather.py ──► seasonal rain / temperature / humidity / radiation
+                                        ▼
+                         build_dataset.py + validate.py ──► data/processed/paddy_yield_lk.csv
+                                        ▼
+                     features.py (lags, trends, area shares, weather; no post-harvest columns)
+                                        ▼
+       train.py: naive & ridge baselines · LightGBM & CatBoost tuned with Optuna · ensemble
+                 · quantile + conformal intervals · MLflow tracking · model.joblib + metadata.json
+                                        ▼
+         app/streamlit_app.py (forecast, history, SHAP drivers, model card, monitoring tab)
+                                        ▼
+       monitor.py (PSI drift + error on newest season) ──► retrain workflow ──► champion/challenger gate
+```
+
+### Model choice
+
+- **Why gradient-boosted trees:** about 3,000 tabular rows with strong interactions (district × scheme × season) and missing lags. Boosted trees handle that well, need no scaling, and allow exact per-prediction explanations (SHAP). Deep learning is unnecessary for data of this size, and the brief excludes it.
+- **Why both LightGBM and CatBoost:** CatBoost's ordered target statistics suit the high-cardinality `district` feature, while LightGBM gives fast quantile models. The winner is chosen on the validation seasons only.
+- **Baselines:** a seasonal naive forecast (same district, scheme and season last year) and ridge regression.
+- **Tuning:** Optuna TPE search on validation MAE: 40 trials for LightGBM and 13 for CatBoost.
+
+### Leakage control
+
+`harvested_ha`, nett harvested extent and production are known only after harvest, so they are never used as inputs (a unit test enforces this). All lag features use earlier seasons only, also tested.
+
+## MLOps
+
+| Concern | Implementation |
 |---|---|
-| [DCS Paddy Statistics](https://www.statistics.gov.lk/Agriculture/StaticalInformation/PaddyStatistics) | Sown extent, harvested extent, average yield and production by district and irrigation scheme, per season |
-| [NASA POWER](https://power.larc.nasa.gov/) (monthly point API) | Rainfall, temperature, humidity and solar radiation at each district's main town, aggregated to seasons |
+| Reproducible pipeline | `download_dcs → parse_dcs → weather → build_dataset → train → monitor`, config in `configs/config.yaml` |
+| Data validation | `src/validate.py` schema and range checks; parser consistency checks and a review file |
+| Experiment tracking | MLflow (SQLite backend `mlflow.db`): parameters, metrics and artifacts per run |
+| Model registry (lightweight) | `models/model.joblib` + `models/metadata.json` (version, data hash, params, metrics) |
+| CI | GitHub Actions: ruff, 31 unit/data/model tests, full re-parse of all PDFs |
+| CD | Streamlit Community Cloud redeploys on push; Docker image built, smoke-tested and pushed to GHCR |
+| Monitoring | `src/monitor.py`: PSI data drift per feature and MAE on the newest season vs test MAE, shown in the app |
+| Retraining | Monthly / on new season PDF: rebuild → drift check → train challenger → promote only if it beats the champion → pull request |
 
-See [`DATA_CARD.md`](DATA_CARD.md) for column definitions and known limitations.
+DCS publishes a new season about twice a year, so the system stays useful by adding that season's PDF link to `configs/dcs_pdf_urls.txt`; the retrain workflow does the rest. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
+
+## Run it yourself
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+pip install -r requirements.txt
+
+python -m src.download_dcs      # 43 season PDFs (a Sri Lankan connection may be needed)
+python -m src.parse_dcs         # -> data/interim/dcs_paddy_long.csv
+python -m src.weather           # -> data/interim/weather_seasonal.csv
+python -m src.build_dataset     # -> data/processed/paddy_yield_lk.csv
+python -m src.train             # -> models/, reports/, mlflow.db
+python -m src.monitor           # -> reports/drift_report.*
+pytest -q
+streamlit run app/streamlit_app.py
+```
+
+Docker: `docker compose up --build`, then open http://localhost:8501.
 
 ## Repository layout
 
 ```
-configs/config.yaml        paths, sources, season months, split years
-src/download_dcs.py        download DCS paddy PDFs
-src/parse_dcs.py           parse PDFs -> data/interim/dcs_paddy_long.csv (+ review file)
-src/weather.py             NASA POWER -> data/interim/weather_seasonal.csv
-src/districts.py           district names, aliases, coordinates
-src/utils.py               config loading, season parsing
-tests/                     unit tests (run in CI)
-data/raw/pdfs/             original DCS PDFs
-data/processed/            final modelling dataset
+app/streamlit_app.py      web app            src/features.py      feature engineering
+src/download_dcs.py       PDF download       src/train.py         training, tuning, evaluation
+src/parse_dcs.py          PDF parsing        src/predict.py       inference + SHAP
+src/weather.py            NASA POWER         src/monitor.py       drift + performance monitoring
+src/build_dataset.py      merge + validate   src/compare_models.py champion/challenger gate
+configs/                  config, PDF URLs   ops/github-workflows/ CI, Docker and retrain workflows
+tests/                    unit, data and model tests
 ```
 
-## Setup
+## Limitations and future work
 
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
+- Yields are survey estimates; weather is taken at one point per district, not averaged over paddy land.
+- The forecast assumes seasonal-average weather unless the user changes the rainfall slider. Seasonal climate forecasts (e.g. from the Department of Meteorology) could replace that.
+- Policy shocks such as the fertiliser ban cannot be learned from history; a scenario input could help.
+- Future work: satellite vegetation indices (NDVI) during the season, fertiliser and price data, DS-division level data.
 
-pip install -r requirements.txt
-```
+## Author and credits
 
-## Run the data pipeline
+Ashfak N.A.M (235508K), University of Moratuwa, Machine Learning continuous assessment, 2026.
 
-```bash
-python -m src.download_dcs     # needs a Sri Lankan connection; or use --urls links.txt
-python -m src.parse_dcs        # writes the tidy table and a review file
-python -m src.weather          # downloads and caches NASA POWER data
-pytest -q
-```
-
-Rows the parser cannot read with confidence are never guessed; they go to `data/interim/dcs_parse_review.csv` for manual checking.
-
-## Season convention
-
-`cult_year` follows the DCS cultivation year: **Maha 2018/19** (Oct 2018 to Mar 2019) and **Yala 2019** (Apr to Sep 2019) both have `cult_year = 2019`, and Maha comes first.
-
-## Author
-
-Ashfak N.A.M (235508K), University of Moratuwa. Machine Learning continuous assessment, 2026.
-
-## Acknowledgements
-
-Data: Department of Census and Statistics, Sri Lanka; NASA Langley Research Center POWER Project. AI assistance (Claude) was used as a coding copilot; all design decisions are documented in the report.
+Data: Department of Census and Statistics, Sri Lanka (paddy statistics); NASA Langley Research Center POWER Project (weather). Libraries: pandas, pdfplumber, scikit-learn, LightGBM, CatBoost, Optuna, MLflow, Streamlit, Altair. AI assistance (Claude) was used as a coding copilot; design decisions are explained in the report.

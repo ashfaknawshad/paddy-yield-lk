@@ -1,0 +1,60 @@
+name: Monitor and retrain
+
+# Runs on a schedule, by hand, or when a new season's PDF is committed.
+# 1. rebuild the dataset (parse PDFs + fresh NASA POWER weather)
+# 2. drift and performance check against the deployed model
+# 3. if retraining is recommended: train a challenger, promote it only if it beats
+#    the champion on the newest seasons, and open a pull request with the new model
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/raw/pdfs/**", "configs/dcs_pdf_urls.txt"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Rebuild dataset
+        run: |
+          python -m src.parse_dcs
+          python -m src.weather
+          python -m src.build_dataset
+      - name: Drift and performance check
+        id: drift
+        run: |
+          if python -m src.monitor --fail-on-retrain; then echo "retrain=false" >> $GITHUB_OUTPUT; else echo "retrain=true" >> $GITHUB_OUTPUT; fi
+          cat reports/drift_report.md >> $GITHUB_STEP_SUMMARY
+      - name: Train challenger and compare with champion
+        if: steps.drift.outputs.retrain == 'true'
+        id: train
+        run: |
+          cp models/metadata.json /tmp/champion.json
+          python -m src.train --trials 40
+          python -m src.compare_models /tmp/champion.json models/metadata.json >> $GITHUB_STEP_SUMMARY && echo "promote=true" >> $GITHUB_OUTPUT || echo "promote=false" >> $GITHUB_OUTPUT
+      - name: Open pull request with the new model
+        if: steps.train.outputs.promote == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: retrain/${{ github.run_id }}
+          title: "Retrained model (automated)"
+          commit-message: "Retrain model after drift check"
+          body-path: reports/drift_report.md
+          add-paths: |
+            models/
+            reports/
+            data/processed/
+            data/interim/weather_seasonal.csv
