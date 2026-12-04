@@ -1,0 +1,110 @@
+{
+  "checked_at_utc": "2026-12-04T16:15:22+00:00",
+  "model_version": "202612041615",
+  "current_season": "2025/26 Maha",
+  "status": "retrain recommended",
+  "reasons": [
+    "large drift in 11 of 17 features: rain_max_month_mm, rain_anomaly_pct, rain_mm, solar_mean, t2m_max_mean, rain_min_month_mm, t2m_mean, t2m_min_mean, sown_change_same_season, rh2m_mean, district_prev_season"
+  ],
+  "performance": {
+    "source": "newest test season from training",
+    "seasons": [
+      "2025/26 Maha"
+    ],
+    "current_mae": 475.3,
+    "reference_mae": 600.2432,
+    "ratio": 0.792
+  },
+  "features": [
+    {
+      "feature": "rain_max_month_mm",
+      "psi": 7.477,
+      "level": "large"
+    },
+    {
+      "feature": "rain_anomaly_pct",
+      "psi": 5.99,
+      "level": "large"
+    },
+    {
+      "feature": "rain_mm",
+      "psi": 5.08,
+      "level": "large"
+    },
+    {
+      "feature": "solar_mean",
+      "psi": 3.983,
+      "level": "large"
+    },
+    {
+      "feature": "t2m_max_mean",
+      "psi": 2.838,
+      "level": "large"
+    },
+    {
+      "feature": "rain_min_month_mm",
+      "psi": 2.358,
+      "level": "large"
+    },
+    {
+      "feature": "t2m_mean",
+      "psi": 1.986,
+      "level": "large"
+    },
+    {
+      "feature": "t2m_min_mean",
+      "psi": 1.912,
+      "level": "large"
+    },
+    {
+      "feature": "sown_change_same_season",
+      "psi": 1.818,
+      "level": "large"
+    },
+    {
+      "feature": "rh2m_mean",
+      "psi": 1.75,
+      "level": "large"
+    },
+    {
+      "feature": "district_prev_season",
+      "psi": 1.482,
+      "level": "large"
+    },
+    {
+      "feature": "roll3_same_season",
+      "psi": 0.244,
+      "level": "moderate"
+    },
+    {
+      "feature": "lag_prev_season",
+      "psi": 0.198,
+      "level": "moderate"
+    },
+    {
+      "feature": "lag_same_season_1y",
+      "psi": 0.184,
+      "level": "moderate"
+    },
+    {
+      "feature": "sown_ha",
+      "psi": 0.174,
+      "level": "moderate"
+    },
+    {
+      "feature": "log_sown_ha",
+      "psi": 0.174,
+      "level": "moderate"
+    },
+    {
+      "feature": "scheme_share",
+      "psi": 0.12,
+      "level": "moderate"
+    }
+  ],
+  "thresholds": {
+    "psi_moderate": 0.1,
+    "psi_large": 0.25,
+    "mae_ratio": 1.3
+  }
+}
