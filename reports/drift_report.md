@@ -1,6 +1,6 @@
 # Drift report: 2025/26 Maha
 
-- Checked: 2026-12-04T16:15:22+00:00
+- Checked: 2026-12-04T16:41:42+00:00
 - Model version: 202612041615
 - **Status: retrain recommended**
   - large drift in 11 of 17 features: rain_max_month_mm, rain_anomaly_pct, rain_mm, solar_mean, t2m_max_mean, rain_min_month_mm, t2m_mean, t2m_min_mean, sown_change_same_season, rh2m_mean, district_prev_season

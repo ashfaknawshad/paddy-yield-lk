@@ -48,25 +48,25 @@
     },
     "lightgbm": {
       "valid": {
-        "MAE": 520.8691,
-        "RMSE": 678.4614,
-        "MAPE_pct": 12.396,
-        "R2": 0.486,
-        "area_weighted_MAE": 451.8913
+        "MAE": 519.5626,
+        "RMSE": 678.8388,
+        "MAPE_pct": 12.3706,
+        "R2": 0.4854,
+        "area_weighted_MAE": 444.8759
       },
       "test": {
-        "MAE": 605.3208,
-        "RMSE": 829.2519,
-        "MAPE_pct": 20.9621,
-        "R2": 0.2489,
-        "area_weighted_MAE": 634.5374
+        "MAE": 600.3097,
+        "RMSE": 827.3494,
+        "MAPE_pct": 20.7733,
+        "R2": 0.2523,
+        "area_weighted_MAE": 631.946
       },
       "test_excl_fert_ban": {
-        "MAE": 488.9076,
-        "RMSE": 651.585,
-        "MAPE_pct": 16.0354,
-        "R2": 0.531,
-        "area_weighted_MAE": 460.3412
+        "MAE": 482.4083,
+        "RMSE": 645.9158,
+        "MAPE_pct": 15.7847,
+        "R2": 0.5391,
+        "area_weighted_MAE": 455.0916
       }
     },
     "catboost": {
@@ -94,34 +94,34 @@
     },
     "ensemble": {
       "valid": {
-        "MAE": 516.8694,
-        "RMSE": 676.13,
-        "MAPE_pct": 12.2875,
-        "R2": 0.4895,
-        "area_weighted_MAE": 445.1179
+        "MAE": 516.0876,
+        "RMSE": 676.6948,
+        "MAPE_pct": 12.2719,
+        "R2": 0.4887,
+        "area_weighted_MAE": 441.6875
       },
       "test": {
-        "MAE": 600.2432,
-        "RMSE": 823.2048,
-        "MAPE_pct": 20.7852,
-        "R2": 0.2598,
-        "area_weighted_MAE": 630.1664
+        "MAE": 598.0271,
+        "RMSE": 822.3129,
+        "MAPE_pct": 20.6985,
+        "R2": 0.2614,
+        "area_weighted_MAE": 629.1476
       },
       "test_excl_fert_ban": {
-        "MAE": 484.9484,
-        "RMSE": 647.3632,
-        "MAPE_pct": 15.8927,
-        "R2": 0.537,
-        "area_weighted_MAE": 456.252
+        "MAE": 482.0265,
+        "RMSE": 644.5795,
+        "MAPE_pct": 15.7761,
+        "R2": 0.541,
+        "area_weighted_MAE": 453.9453
       }
     }
   },
   "interval": {
     "level": 0.8,
     "method": "LightGBM quantile (p10, p90) + split-conformal margin from valid",
-    "conformal_margin": 360.2,
-    "test_coverage": 0.7796,
-    "test_coverage_excl_fert_ban": 0.8477,
-    "test_mean_width": 1969.3
+    "conformal_margin": 361.0,
+    "test_coverage": 0.7715,
+    "test_coverage_excl_fert_ban": 0.8404,
+    "test_mean_width": 1930.8
   }
 }
