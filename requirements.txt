@@ -1,7 +1,15 @@
-pandas>=2.2
+pandas>=2.2,<4
 numpy>=1.26
 pyyaml>=6.0
 requests>=2.31
-pdfplumber>=0.11
+pdfplumber==0.11.*
+scikit-learn==1.9.*
+lightgbm==4.7.0
+catboost==1.2.10
+optuna>=4.0
+joblib>=1.4
+mlflow>=3.0
+streamlit>=1.40
+altair>=5.0
 pytest>=8.0
 ruff>=0.6
