@@ -7,10 +7,11 @@ venv/
 .pytest_cache/
 .ruff_cache/
 mlruns/
+mlflow.db
 data/raw/weather/
 data/interim/*
 !data/interim/.gitkeep
-models/*
-!models/.gitkeep
+!data/interim/weather_seasonal.csv
+!data/interim/dcs_parse_review.csv
 .DS_Store
 Thumbs.db

@@ -34,7 +34,7 @@ Seasonal paddy statistics for every district of Sri Lanka, split by irrigation s
 | `rain_anomaly_pct` | float | seasonal rainfall vs the district's mean for that season (%) |
 | `t2m_mean`, `t2m_max_mean`, `t2m_min_mean` | float | mean daily, max and min air temperature at 2 m (°C) |
 | `rh2m_mean` | float | relative humidity at 2 m (%) |
-| `solar_mean` | float | all-sky surface shortwave radiation (kWh/m²/day) |
+| `solar_mean` | float | all-sky surface shortwave radiation (MJ/m²/day) |
 
 ## Known limitations
 

@@ -11,15 +11,21 @@ from __future__ import annotations
 
 import calendar
 import json
+import socket
 import time
 
 import pandas as pd
 import requests
+import urllib3.util.connection
 
 from src.districts import DISTRICTS
 from src.utils import load_config, project_path
 
 MISSING = -999.0
+
+# Some networks advertise IPv6 but cannot reach NASA POWER over it, so each request
+# stalls for minutes before falling back. Resolve IPv4 addresses only.
+urllib3.util.connection.allowed_gai_family = lambda: socket.AF_INET
 
 
 def fetch_district(api_url: str, params: list[str], lat: float, lon: float, start: int, end: int) -> dict:
@@ -71,7 +77,7 @@ def to_seasonal(monthly: pd.DataFrame, maha: list[int], yala: list[int]) -> pd.D
     m["season"] = m["month"].map(lambda x: "Maha" if x in maha else ("Yala" if x in yala else None))
     m["cult_year"] = m["year"] + ((m["season"] == "Maha") & (m["month"] >= 10)).astype(int)
     agg = m.groupby(["district", "season", "cult_year"]).agg(
-        n_months=("month", "count"),
+        n_months=("rain_mm", "count"),
         rain_mm=("rain_mm", "sum"),
         rain_max_month_mm=("rain_mm", "max"),
         rain_min_month_mm=("rain_mm", "min"),
