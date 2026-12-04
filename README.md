@@ -18,9 +18,19 @@ Rice is Sri Lanka's staple food, grown on up to about 0.8 million hectares in a 
 
 Time-based split (never random): train 2004/05 Maha–2018 Yala, validation 2018/19 Maha–2021 Yala, test 2021/22 Maha–2025/26 Maha.
 
-<RESULTS_TABLE>
+| Model | Validation MAE | Test MAE | Test MAPE % | Test R² | Test MAE excl. 2021/22 ban |
+|---|---|---|---|---|---|
+| Baseline: same season last year | 555 | 732 | 23.2 | -0.02 | 641 |
+| Baseline: ridge regression | 508 | 602 | 21.0 | 0.28 | 493 |
+| LightGBM | 521 | 605 | 21.0 | 0.25 | 489 |
+| CatBoost | 517 | 598 | 20.7 | 0.26 | 484 |
+| **LightGBM + CatBoost ensemble (selected)** | 517 | 600 | 20.8 | 0.26 | 485 |
 
-- The tuned gradient-boosting models beat both baselines on every test season after the 2021/22 shock.
+MAE is in kg/ha. The 80% interval covered 78% of test rows (85% excluding the ban season).
+
+- The ensemble's test MAE is 18% lower than the seasonal naive forecast, and it beats that forecast on every test season after 2021/22 Maha.
+- Ridge regression is close: it scores slightly better on validation and about the same on the test seasons. Most of the signal comes from past yields, which a linear model also captures.
+- The test scores use the weather actually observed in each season, so a forecast made before the season, with assumed weather, is likely to be less accurate.
 - The 2021/22 fertiliser-ban season had no precedent in the training data, so every model misses it; it is reported separately.
 - The 80% interval uses LightGBM quantile models plus a split-conformal correction learned on the validation seasons.
 
@@ -63,10 +73,10 @@ NASA POWER API ──► weather.py ──► seasonal rain / temperature / humi
 | Data validation | `src/validate.py` schema and range checks; parser consistency checks and a review file |
 | Experiment tracking | MLflow (SQLite backend `mlflow.db`): parameters, metrics and artifacts per run |
 | Model registry (lightweight) | `models/model.joblib` + `models/metadata.json` (version, data hash, params, metrics) |
-| CI | GitHub Actions: ruff, 31 unit/data/model tests, full re-parse of all PDFs |
+| CI | GitHub Actions: ruff, 32 unit/data/model tests, full re-parse of all PDFs |
 | CD | Streamlit Community Cloud redeploys on push; Docker image built, smoke-tested and pushed to GHCR |
-| Monitoring | `src/monitor.py`: PSI data drift per feature and MAE on the newest season vs test MAE, shown in the app |
-| Retraining | Monthly / on new season PDF: rebuild → drift check → train challenger → promote only if it beats the champion → pull request |
+| Monitoring | `src/monitor.py`: PSI data drift per feature (diagnostic) and MAE on the newest season vs test MAE, shown in the app |
+| Retraining | Monthly / on new season PDF: rebuild → check for new seasons or higher error → train challenger → promote only if it beats the champion → pull request |
 
 DCS publishes a new season about twice a year, so the system stays useful by adding that season's PDF link to `configs/dcs_pdf_urls.txt`; the retrain workflow does the rest. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
 
