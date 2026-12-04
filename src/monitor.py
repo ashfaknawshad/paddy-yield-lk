@@ -6,10 +6,13 @@ Compares the newest season in the dataset with the data the model was trained on
                    (otherwise the newest test season from training) vs the test MAE
 
 Writes reports/drift_report.json and reports/drift_report.md.
-Retraining is recommended when the model's error on the newest labelled season is more
-than 1.3x its test error, when new seasons have arrived since training, or when more
-than a third of the features show large drift (PSI > 0.25). Features that take one value
-per season (year, national yield, fertiliser-ban flag) are left out of PSI.
+PSI compares the newest season with earlier seasons of the same type (Maha with Maha,
+Yala with Yala). It is reported for diagnosis only: one season's weather almost always
+looks shifted against many years of history, so it does not trigger retraining by itself.
+Retraining is recommended when new seasons have arrived since training, or when the
+model's error on the newest labelled season is more than 1.3x its test error. Features
+that take one value per season (year, national yield, fertiliser-ban flag) are left out
+of PSI.
 Exit code 1 with --fail-on-retrain when retraining is recommended, so a workflow can react.
 
 Usage:
@@ -46,6 +49,15 @@ def psi(reference: np.ndarray, current: np.ndarray, bins: int = 10) -> float:
     return float(np.sum((cur - ref) * np.log(cur / ref)))
 
 
+def retrain_reasons(mae_ratio: float, new_seasons: int) -> list[str]:
+    reasons = []
+    if new_seasons:
+        reasons.append(f"{new_seasons} new season(s) since training")
+    if mae_ratio > MAE_RATIO_LIMIT:
+        reasons.append(f"MAE ratio {mae_ratio} > {MAE_RATIO_LIMIT}")
+    return reasons
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fail-on-retrain", action="store_true")
@@ -57,7 +69,7 @@ def main() -> None:
     df = build_features(pd.read_csv(project_path(cfg["paths"]["processed"]))).dropna(subset=[TARGET])
     newest = df["season_order"].max()
     current = df[df["season_order"] == newest]
-    reference = df[df["season_order"] < newest]
+    reference = df[(df["season_order"] < newest) & (df["season"].astype(str) == str(current["season"].iloc[0]))]
     current_label = current["season_label"].iloc[0]
 
     season_constant = {"cult_year", "national_prev_season", "fert_ban"}
@@ -81,10 +93,11 @@ def main() -> None:
         for c in CATEGORICAL:
             X[c] = pd.Categorical(X[c].astype(str), categories=bundle["categories"][c])
         models = bundle["models"]
-        if meta["selected_model"] == "catboost" and models.get("catboost") is not None:
-            p = models["catboost"].predict(_catboost_frame(X))
-        else:
-            p = models["lightgbm"].predict(X)
+        selected = meta["selected_model"]
+        p = models["lightgbm"].predict(X)
+        if selected != "lightgbm" and models.get("catboost") is not None:
+            cat = models["catboost"].predict(_catboost_frame(X))
+            p = cat if selected == "catboost" else (p + cat) / 2
         cur_mae = float(np.mean(np.abs(seasons_after_training[TARGET].to_numpy() - p)))
         perf = {"source": "seasons newer than the model",
                 "seasons": sorted(set(seasons_after_training["season_label"]))}
@@ -96,13 +109,7 @@ def main() -> None:
     perf.update({"current_mae": round(cur_mae, 1), "reference_mae": ref_mae, "ratio": round(cur_mae / ref_mae, 3)})
 
     large = [r["feature"] for r in rows if r["level"] == "large"]
-    reasons = []
-    if len(large) > len(rows) / 3:
-        reasons.append(f"large drift in {len(large)} of {len(rows)} features: {', '.join(large)}")
-    if perf["ratio"] > MAE_RATIO_LIMIT:
-        reasons.append(f"MAE ratio {perf['ratio']} > {MAE_RATIO_LIMIT}")
-    if len(seasons_after_training):
-        reasons.append(f"{len(set(seasons_after_training['season_label']))} new season(s) since training")
+    reasons = retrain_reasons(perf["ratio"], seasons_after_training["season_label"].nunique())
     status = "retrain recommended" if reasons else "ok"
 
     report = {
@@ -121,6 +128,7 @@ def main() -> None:
     lines = [f"# Drift report: {current_label}", "", f"- Checked: {report['checked_at_utc']}",
              f"- Model version: {meta['model_version']}", f"- **Status: {status}**"]
     lines += [f"  - {r}" for r in reasons]
+    lines += [f"- Features with large drift (diagnostic only): {len(large)} of {len(rows)}"]
     lines += ["", f"MAE on {', '.join(perf['seasons'])}: {perf['current_mae']} kg/ha "
               f"(test MAE {perf['reference_mae']}, ratio {perf['ratio']})", "", "| feature | PSI | level |",
               "|---|---|---|"]

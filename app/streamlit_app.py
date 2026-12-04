@@ -186,7 +186,7 @@ with tab4:
             st.markdown(f"MAE on newest season: **{perf['current_mae']:.0f}** kg/ha vs test MAE "
                         f"{perf['reference_mae']:.0f} (ratio {perf['ratio']:.2f})")
         st.dataframe(pd.DataFrame(drift["features"]).set_index("feature"), width="stretch")
-        st.caption("PSI < 0.1 stable · 0.1–0.25 moderate shift · > 0.25 large shift. A large shift or a jump in error "
-                   "on the newest season triggers the retraining workflow.")
+        st.caption("PSI < 0.1 stable · 0.1–0.25 moderate shift · > 0.25 large shift (diagnostic only). New seasons or "
+                   "a jump in error on the newest season trigger the retraining workflow.")
     else:
         st.info("No drift report yet. Run `python -m src.monitor`.")

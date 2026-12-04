@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.features import LEAKY, TARGET, build_features, feature_columns
-from src.monitor import psi
+from src.monitor import psi, retrain_reasons
 from src.utils import ROOT
 from src.validate import validate_dataset
 
@@ -48,6 +48,12 @@ def test_psi_detects_shift():
     ref = rng.normal(0, 1, 1000)
     assert psi(ref, rng.normal(0, 1, 300)) < 0.1
     assert psi(ref, rng.normal(2, 1, 300)) > 0.25
+
+
+def test_retrain_only_on_new_seasons_or_worse_error():
+    assert retrain_reasons(0.8, 0) == []
+    assert retrain_reasons(1.5, 0)
+    assert retrain_reasons(0.8, 1)
 
 
 def test_validator_flags_bad_rows():
