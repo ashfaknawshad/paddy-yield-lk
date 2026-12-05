@@ -78,7 +78,7 @@ NASA POWER API ──► weather.py ──► seasonal rain / temperature / humi
 | Monitoring | `src/monitor.py`: PSI data drift per feature (diagnostic) and MAE on the newest season vs test MAE, shown in the app |
 | Retraining | Monthly / on new season PDF: rebuild → check for new seasons or higher error → train challenger → promote only if it beats the champion → pull request |
 
-DCS publishes a new season about twice a year, so the system stays useful by adding that season's PDF link to `configs/dcs_pdf_urls.txt`; the retrain workflow does the rest. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
+DCS publishes a new season about twice a year, so the system stays useful: add that season's PDF link to `configs/dcs_pdf_urls.txt`, run `python -m src.download_dcs`, and commit the new PDF; the retrain workflow then takes over. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
 
 ## Host on a VPS
 
