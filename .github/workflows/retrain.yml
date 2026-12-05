@@ -3,8 +3,8 @@ name: Monitor and retrain
 # Runs on a schedule, by hand, or when a new season's PDF is committed.
 # 1. rebuild the dataset (parse PDFs + fresh NASA POWER weather)
 # 2. drift and performance check against the deployed model
-# 3. if retraining is recommended: train a challenger, promote it only if it beats
-#    the champion on the newest seasons, and open a pull request with the new model
+# 3. if retraining is recommended: train a challenger, promote it only if it is no worse
+#    than the champion on seasons neither has seen, and open a pull request with the new model
 
 on:
   schedule:
@@ -41,10 +41,11 @@ jobs:
       - name: Train challenger and compare with champion
         if: steps.drift.outputs.retrain == 'true'
         id: train
+        shell: bash
         run: |
-          cp models/metadata.json /tmp/champion.json
+          cp models/model.joblib /tmp/champion.joblib
           python -m src.train --trials 40
-          python -m src.compare_models /tmp/champion.json models/metadata.json >> $GITHUB_STEP_SUMMARY && echo "promote=true" >> $GITHUB_OUTPUT || echo "promote=false" >> $GITHUB_OUTPUT
+          python -m src.compare_models /tmp/champion.joblib models/model.joblib | tee -a $GITHUB_STEP_SUMMARY
       - name: Open pull request with the new model
         if: steps.train.outputs.promote == 'true'
         uses: peter-evans/create-pull-request@v7

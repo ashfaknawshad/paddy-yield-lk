@@ -76,10 +76,10 @@ NASA POWER API ──► weather.py ──► seasonal rain / temperature / humi
 | Data validation | `src/validate.py` schema and range checks; parser consistency checks and a review file |
 | Experiment tracking | MLflow (SQLite backend `mlflow.db`): parameters, metrics and artifacts per run |
 | Model registry (lightweight) | `models/model.joblib` + `models/metadata.json` (version, data hash, params, metrics) |
-| CI | GitHub Actions: ruff, 32 unit/data/model tests, full re-parse of all PDFs |
+| CI | GitHub Actions: ruff, 33 unit/data/model tests, full re-parse of all PDFs |
 | CD | Docker image built, smoke-tested and pushed to GHCR on changes; one-command VPS deploy and update (`deploy/bootstrap.sh`) |
 | Monitoring | `src/monitor.py`: PSI data drift per feature (diagnostic) and MAE on the newest season vs test MAE, shown in the app |
-| Retraining | Monthly / on new season PDF: rebuild → check for new seasons or higher error → train challenger → promote only if it beats the champion → pull request |
+| Retraining | Monthly / on new season PDF: rebuild → check for new seasons or higher error → train challenger → score both on seasons neither has seen → pull request if the challenger is no worse |
 
 DCS publishes a new season about twice a year, so the system stays useful: add that season's PDF link to `configs/dcs_pdf_urls.txt`, run `python -m src.download_dcs`, and commit the new PDF; the retrain workflow then takes over. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
 
