@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src.compare_models import should_promote, unseen_rows
 from src.features import LEAKY, TARGET, build_features, feature_columns
 from src.monitor import psi, retrain_reasons
 from src.utils import ROOT
@@ -54,6 +55,15 @@ def test_retrain_only_on_new_seasons_or_worse_error():
     assert retrain_reasons(0.8, 0) == []
     assert retrain_reasons(1.5, 0)
     assert retrain_reasons(0.8, 1)
+
+
+def test_gate_scores_only_seasons_the_champion_never_saw():
+    h = toy_history()
+    new = unseen_rows(h, "2019 Yala")
+    assert set(new["season_label"]) == {"2020 Maha", "2020 Yala"}
+    assert unseen_rows(h, "2020 Yala").empty
+    assert should_promote(500, 505)
+    assert not should_promote(500, 520)
 
 
 def test_validator_flags_bad_rows():
