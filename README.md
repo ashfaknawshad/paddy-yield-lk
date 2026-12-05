@@ -21,15 +21,18 @@ Time-based split (never random): train 2004/05 Maha–2018 Yala, validation 2018
 | Model | Validation MAE | Test MAE | Test MAPE % | Test R² | Test MAE excl. 2021/22 ban |
 |---|---|---|---|---|---|
 | Baseline: same season last year | 555 | 732 | 23.2 | -0.02 | 641 |
-| Baseline: ridge regression | 508 | 602 | 21.0 | 0.28 | 493 |
-| LightGBM | 521 | 605 | 21.0 | 0.25 | 489 |
-| CatBoost | 517 | 598 | 20.7 | 0.26 | 484 |
-| **LightGBM + CatBoost ensemble (selected)** | 517 | 600 | 20.8 | 0.26 | 485 |
+| Baseline: ridge regression | 508 | 609 | 21.3 | 0.25 | 487 |
+| LightGBM | 521 | 606 | 21.0 | 0.25 | 489 |
+| CatBoost | 521 | 591 | 20.4 | 0.28 | 478 |
+| **LightGBM + CatBoost ensemble (selected)** | 518 | 596 | 20.6 | 0.27 | 481 |
 
 MAE is in kg/ha. The 80% interval covered 78% of test rows (85% excluding the ban season).
 
-- The ensemble's test MAE is 18% lower than the seasonal naive forecast, and it beats that forecast on every test season after 2021/22 Maha.
-- Ridge regression is close: it scores slightly better on validation and about the same on the test seasons. Most of the signal comes from past yields, which a linear model also captures.
+- The ensemble's test MAE is 19% lower than the seasonal naive forecast, and it beats that forecast on every test season after 2021/22 Maha.
+- Ridge regression is close: it scores better on validation (508 vs 518) and slightly worse on the test seasons (609 vs 596).
+- In a year-by-year [walk-forward comparison](reports/walkforward.md) over 2013-2021, the ensemble's error was about 5% lower than ridge and it won 6 of 9 years. Settings were tuned on 2019-2021, so this is supporting evidence.
+- Past yields carry most of the signal. Removing weather raises the ensemble's walk-forward error only slightly (451 to 453).
+- A fertiliser-ban flag was tried and removed: it is zero in all training years and made no difference.
 - The test scores use the weather actually observed in each season, so a forecast made before the season, with assumed weather, is likely to be less accurate.
 - The 2021/22 fertiliser-ban season had no precedent in the training data, so every model misses it; it is reported separately.
 - The 80% interval uses LightGBM quantile models plus a split-conformal correction learned on the validation seasons.
@@ -108,6 +111,7 @@ python -m src.weather           # -> data/interim/weather_seasonal.csv
 python -m src.build_dataset     # -> data/processed/paddy_yield_lk.csv
 python -m src.train             # -> models/, reports/, mlflow.db
 python -m src.monitor           # -> reports/drift_report.*
+python -m src.ablation          # -> reports/walkforward.md
 pytest -q
 streamlit run app/streamlit_app.py
 ```
@@ -121,6 +125,7 @@ app/streamlit_app.py      web app            src/features.py      feature engine
 src/download_dcs.py       PDF download       src/train.py         training, tuning, evaluation
 src/parse_dcs.py          PDF parsing        src/predict.py       inference + SHAP
 src/weather.py            NASA POWER         src/monitor.py       drift + performance monitoring
+                                               src/ablation.py      walk-forward comparison
 src/build_dataset.py      merge + validate   src/compare_models.py champion/challenger gate
 configs/                  config, PDF URLs   ops/github-workflows/ CI, Docker and retrain workflows
 tests/                    unit, data and model tests
