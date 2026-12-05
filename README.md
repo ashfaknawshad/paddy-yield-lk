@@ -124,6 +124,7 @@ src/weather.py            NASA POWER         src/monitor.py       drift + perfor
 src/build_dataset.py      merge + validate   src/compare_models.py champion/challenger gate
 configs/                  config, PDF URLs   ops/github-workflows/ CI, Docker and retrain workflows
 tests/                    unit, data and model tests
+notebooks/eda.ipynb       exploratory analysis (figures in reports/figures/)
 ```
 
 ## Limitations and future work
