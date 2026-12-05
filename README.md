@@ -6,8 +6,8 @@ Pick a district, an irrigation scheme (major / minor / rainfed), a season (Maha 
 
 | | Link |
 |---|---|
-| 🚀 Live app | **<APP_URL>** |
-| 📦 Dataset | [`data/processed/paddy_yield_lk.csv`](data/processed/paddy_yield_lk.csv) · [data card](DATA_CARD.md) <KAGGLE_URL> |
+| 🚀 Live app | https://13-54-246-60.sslip.io |
+| 📦 Dataset | [`data/processed/paddy_yield_lk.csv`](data/processed/paddy_yield_lk.csv) · [data card](DATA_CARD.md) |
 | 🐳 Container | `ghcr.io/ashfaknawshad/paddy-yield-lk:latest` |
 
 ## Why it matters
@@ -74,11 +74,25 @@ NASA POWER API ──► weather.py ──► seasonal rain / temperature / humi
 | Experiment tracking | MLflow (SQLite backend `mlflow.db`): parameters, metrics and artifacts per run |
 | Model registry (lightweight) | `models/model.joblib` + `models/metadata.json` (version, data hash, params, metrics) |
 | CI | GitHub Actions: ruff, 32 unit/data/model tests, full re-parse of all PDFs |
-| CD | Streamlit Community Cloud redeploys on push; Docker image built, smoke-tested and pushed to GHCR |
+| CD | Docker image built, smoke-tested and pushed to GHCR on changes; one-command VPS deploy and update (`deploy/bootstrap.sh`) |
 | Monitoring | `src/monitor.py`: PSI data drift per feature (diagnostic) and MAE on the newest season vs test MAE, shown in the app |
 | Retraining | Monthly / on new season PDF: rebuild → check for new seasons or higher error → train challenger → promote only if it beats the champion → pull request |
 
 DCS publishes a new season about twice a year, so the system stays useful by adding that season's PDF link to `configs/dcs_pdf_urls.txt`; the retrain workflow does the rest. Monitoring runs in GitHub Actions rather than on the server, so a 4 GB VPS or the free Streamlit tier only has to serve predictions.
+
+## Host on a VPS
+
+On a fresh Ubuntu or Debian server with ports 80 and 443 open:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ashfaknawshad/paddy-yield-lk/main/deploy/bootstrap.sh | bash
+```
+
+The script installs Docker if needed, builds the app and serves it over HTTPS through Caddy. To use your own domain, point its A record at the server and put `DOMAIN=paddy.example.com` before `bash`. Run the same command again to update.
+
+## How current is the data?
+
+The newest season is **2025/26 Maha**, the latest one listed on the DCS paddy statistics page when checked on 5 December 2026. The 2026 Yala table was not listed yet. When it appears, add its PDF link to `configs/dcs_pdf_urls.txt`, then download, rebuild and retrain.
 
 ## Run it yourself
 
