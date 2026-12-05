@@ -35,7 +35,7 @@ else
 fi
 export DOMAIN
 
-if [ -z "$($SUDO docker compose ps -q caddy 2>/dev/null)" ] && $SUDO ss -tln | grep -qE ':(80|443)\s'; then
+if [ -z "$($SUDO env DOMAIN="$DOMAIN" docker compose ps -q caddy)" ] && $SUDO ss -tln | grep -qE ':(80|443)\s'; then
   echo "Port 80 or 443 is already in use. Stop that web server, then run this again." >&2
   exit 1
 fi
