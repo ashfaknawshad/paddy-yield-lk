@@ -130,6 +130,7 @@ src/build_dataset.py      merge + validate   src/compare_models.py champion/chal
 configs/                  config, PDF URLs   ops/github-workflows/ CI, Docker and retrain workflows
 tests/                    unit, data and model tests
 notebooks/eda.ipynb       exploratory analysis (figures in reports/figures/)
+notebooks/evaluation.ipynb  test errors, prediction ranges, SHAP and LIME
 ```
 
 ## Limitations and future work

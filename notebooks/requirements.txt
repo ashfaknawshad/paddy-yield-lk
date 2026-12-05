@@ -4,3 +4,5 @@ seaborn>=0.13
 ipykernel>=6
 nbclient>=0.10
 nbformat>=5.10
+shap>=0.46
+lime>=0.2
