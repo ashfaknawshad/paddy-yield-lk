@@ -1,0 +1,27 @@
+name: paddy
+
+services:
+  app:
+    build: ..
+    image: paddy-yield-lk:local
+    restart: unless-stopped
+    mem_limit: 768m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${DOMAIN:?set DOMAIN or run deploy/bootstrap.sh}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
