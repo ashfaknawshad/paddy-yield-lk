@@ -26,7 +26,6 @@ FEATURE_LABELS = {
     "scheme_share": "Share of district area in this scheme",
     "sown_change_same_season": "Change in sown extent vs last year",
     "cult_year": "Year (long-term trend)",
-    "fert_ban": "2021/22 fertiliser ban",
     "rain_mm": "Seasonal rainfall",
     "rain_anomaly_pct": "Rainfall vs normal",
     "rain_max_month_mm": "Wettest month rainfall",

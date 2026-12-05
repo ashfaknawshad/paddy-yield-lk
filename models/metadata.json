@@ -1,6 +1,6 @@
 {
-  "model_version": "202612041615",
-  "trained_at_utc": "2026-12-04T16:15:01+00:00",
+  "model_version": "202612050742",
+  "trained_at_utc": "2026-12-05T07:42:49+00:00",
   "selected_model": "ensemble",
   "features": [
     "district",
@@ -16,7 +16,6 @@
     "roll3_same_season",
     "district_prev_season",
     "national_prev_season",
-    "fert_ban",
     "rain_mm",
     "rain_anomaly_pct",
     "rain_max_month_mm",
@@ -96,18 +95,18 @@
         "area_weighted_MAE": 424.8746
       },
       "test": {
-        "MAE": 601.8107,
-        "RMSE": 810.664,
-        "MAPE_pct": 21.0291,
-        "R2": 0.2822,
-        "area_weighted_MAE": 620.5815
+        "MAE": 609.003,
+        "RMSE": 829.6524,
+        "MAPE_pct": 21.3003,
+        "R2": 0.2482,
+        "area_weighted_MAE": 630.2656
       },
       "test_excl_fert_ban": {
-        "MAE": 493.4018,
-        "RMSE": 649.282,
-        "MAPE_pct": 16.3946,
-        "R2": 0.5343,
-        "area_weighted_MAE": 454.2971
+        "MAE": 487.338,
+        "RMSE": 642.2517,
+        "MAPE_pct": 16.1585,
+        "R2": 0.5443,
+        "area_weighted_MAE": 448.3894
       }
     },
     "lightgbm": {
@@ -119,64 +118,64 @@
         "area_weighted_MAE": 451.8913
       },
       "test": {
-        "MAE": 605.3208,
-        "RMSE": 829.2519,
-        "MAPE_pct": 20.9621,
-        "R2": 0.2489,
-        "area_weighted_MAE": 634.5374
+        "MAE": 606.1037,
+        "RMSE": 830.6184,
+        "MAPE_pct": 20.996,
+        "R2": 0.2464,
+        "area_weighted_MAE": 634.6088
       },
       "test_excl_fert_ban": {
-        "MAE": 488.9076,
-        "RMSE": 651.585,
-        "MAPE_pct": 16.0354,
-        "R2": 0.531,
-        "area_weighted_MAE": 460.3412
+        "MAE": 489.339,
+        "RMSE": 652.3234,
+        "MAPE_pct": 16.0597,
+        "R2": 0.5299,
+        "area_weighted_MAE": 459.3989
       }
     },
     "catboost": {
       "valid": {
-        "MAE": 517.4964,
-        "RMSE": 680.121,
-        "MAPE_pct": 12.2975,
-        "R2": 0.4835,
-        "area_weighted_MAE": 446.3021
+        "MAE": 521.0138,
+        "RMSE": 684.0663,
+        "MAPE_pct": 12.3337,
+        "R2": 0.4775,
+        "area_weighted_MAE": 454.919
       },
       "test": {
-        "MAE": 597.9957,
-        "RMSE": 820.8202,
-        "MAPE_pct": 20.6846,
-        "R2": 0.2641,
-        "area_weighted_MAE": 628.8034
+        "MAE": 591.4369,
+        "RMSE": 812.6235,
+        "MAPE_pct": 20.3849,
+        "R2": 0.2787,
+        "area_weighted_MAE": 621.1413
       },
       "test_excl_fert_ban": {
-        "MAE": 484.1933,
-        "RMSE": 647.5916,
-        "MAPE_pct": 15.8365,
-        "R2": 0.5367,
-        "area_weighted_MAE": 455.6182
+        "MAE": 477.9519,
+        "RMSE": 637.8797,
+        "MAPE_pct": 15.5347,
+        "R2": 0.5505,
+        "area_weighted_MAE": 446.3769
       }
     },
     "ensemble": {
       "valid": {
-        "MAE": 516.8694,
-        "RMSE": 676.13,
-        "MAPE_pct": 12.2875,
-        "R2": 0.4895,
-        "area_weighted_MAE": 445.1179
+        "MAE": 518.3995,
+        "RMSE": 677.9775,
+        "MAPE_pct": 12.304,
+        "R2": 0.4867,
+        "area_weighted_MAE": 447.2842
       },
       "test": {
-        "MAE": 600.2432,
-        "RMSE": 823.2048,
-        "MAPE_pct": 20.7852,
-        "R2": 0.2598,
-        "area_weighted_MAE": 630.1664
+        "MAE": 596.1283,
+        "RMSE": 819.6982,
+        "MAPE_pct": 20.6218,
+        "R2": 0.2661,
+        "area_weighted_MAE": 625.4101
       },
       "test_excl_fert_ban": {
-        "MAE": 484.9484,
-        "RMSE": 647.3632,
-        "MAPE_pct": 15.8927,
-        "R2": 0.537,
-        "area_weighted_MAE": 456.252
+        "MAE": 480.6545,
+        "RMSE": 642.7232,
+        "MAPE_pct": 15.7196,
+        "R2": 0.5437,
+        "area_weighted_MAE": 450.0563
       }
     }
   },
@@ -184,54 +183,54 @@
     "level": 0.8,
     "method": "LightGBM quantile (p10, p90) + split-conformal margin from valid",
     "conformal_margin": 360.2,
-    "test_coverage": 0.7796,
-    "test_coverage_excl_fert_ban": 0.8477,
-    "test_mean_width": 1969.3
+    "test_coverage": 0.778,
+    "test_coverage_excl_fert_ban": 0.8459,
+    "test_mean_width": 1977.9
   },
   "test_mae_by_season": [
     {
       "season_label": "2021/22 Maha",
-      "abs_err": 1473.0,
+      "abs_err": 1470.2,
       "naive_err": 1417.8
     },
     {
       "season_label": "2022 Yala",
-      "abs_err": 942.7,
+      "abs_err": 928.9,
       "naive_err": 1135.9
     },
     {
       "season_label": "2022/23 Maha",
-      "abs_err": 420.8,
+      "abs_err": 422.4,
       "naive_err": 743.6
     },
     {
       "season_label": "2023 Yala",
-      "abs_err": 339.0,
+      "abs_err": 328.1,
       "naive_err": 682.8
     },
     {
       "season_label": "2023/24 Maha",
-      "abs_err": 406.6,
+      "abs_err": 396.8,
       "naive_err": 483.6
     },
     {
       "season_label": "2024 Yala",
-      "abs_err": 471.4,
+      "abs_err": 481.0,
       "naive_err": 503.2
     },
     {
       "season_label": "2024/25 Maha",
-      "abs_err": 378.0,
+      "abs_err": 378.1,
       "naive_err": 424.0
     },
     {
       "season_label": "2025 Yala",
-      "abs_err": 464.9,
+      "abs_err": 465.0,
       "naive_err": 600.0
     },
     {
       "season_label": "2025/26 Maha",
-      "abs_err": 475.4,
+      "abs_err": 464.4,
       "naive_err": 575.1
     }
   ]

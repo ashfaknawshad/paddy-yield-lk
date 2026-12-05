@@ -17,7 +17,7 @@ WEATHER = ["rain_mm", "rain_anomaly_pct", "rain_max_month_mm", "rain_min_month_m
 NUMERIC_BASE = [
     "cult_year", "sown_ha", "log_sown_ha", "scheme_share", "sown_change_same_season",
     "lag_prev_season", "lag_same_season_1y", "roll3_same_season", "district_prev_season",
-    "national_prev_season", "fert_ban",
+    "national_prev_season",
 ]
 LEAKY = ["harvested_ha", "production_mt", "nett_harv_all", "harv_all"]
 
@@ -64,6 +64,8 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     nat["season_order"] += 1
     out = out.merge(nat, on=["season_order"], how="left")
 
+    # Marker for reporting results with and without the shock. Not a model input: it is zero in all
+    # training years and removing it did not change walk-forward error (see src/ablation.py).
     out["fert_ban"] = (((out["season"] == "Yala") & (out["cult_year"] == 2021))
                        | ((out["season"] == "Maha") & (out["cult_year"] == 2022))).astype(int)
     for c in CATEGORICAL:

@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-04T16:42:52+00:00",
-  "model_version": "202612041615",
+  "checked_at_utc": "2026-12-05T07:43:03+00:00",
+  "model_version": "202612050742",
   "current_season": "2025/26 Maha",
   "status": "ok",
   "reasons": [],
@@ -9,9 +9,9 @@
     "seasons": [
       "2025/26 Maha"
     ],
-    "current_mae": 475.3,
-    "reference_mae": 600.2432,
-    "ratio": 0.792
+    "current_mae": 464.4,
+    "reference_mae": 596.1283,
+    "ratio": 0.779
   },
   "features": [
     {

@@ -1,11 +1,11 @@
 # Drift report: 2025/26 Maha
 
-- Checked: 2026-12-04T16:42:52+00:00
-- Model version: 202612041615
+- Checked: 2026-12-05T07:43:03+00:00
+- Model version: 202612050742
 - **Status: ok**
 - Features with large drift (diagnostic only): 12 of 17
 
-MAE on 2025/26 Maha: 475.3 kg/ha (test MAE 600.2432, ratio 0.792)
+MAE on 2025/26 Maha: 464.4 kg/ha (test MAE 596.1283, ratio 0.779)
 
 | feature | PSI | level |
 |---|---|---|
