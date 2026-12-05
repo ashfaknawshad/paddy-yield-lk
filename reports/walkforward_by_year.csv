@@ -1,0 +1,37 @@
+variant,cult_year,rows,ensemble_mae,ridge_mae
+model features,2013,143,564.6,564.3
+model features,2014,138,427.9,467.0
+model features,2015,144,380.8,474.3
+model features,2016,139,373.5,406.3
+model features,2017,139,438.1,506.4
+model features,2018,141,359.2,377.4
+model features,2019,136,614.3,570.9
+model features,2020,139,427.1,456.3
+model features,2021,137,476.3,463.0
+with fertiliser-ban flag,2013,143,564.6,564.3
+with fertiliser-ban flag,2014,138,427.9,467.0
+with fertiliser-ban flag,2015,144,380.8,474.3
+with fertiliser-ban flag,2016,139,373.5,406.3
+with fertiliser-ban flag,2017,139,438.1,506.4
+with fertiliser-ban flag,2018,141,359.2,377.4
+with fertiliser-ban flag,2019,136,614.3,570.9
+with fertiliser-ban flag,2020,139,427.1,456.3
+with fertiliser-ban flag,2021,137,476.3,463.0
+without weather,2013,143,570.0,564.6
+without weather,2014,138,435.8,423.4
+without weather,2015,144,362.9,394.3
+without weather,2016,139,403.1,395.8
+without weather,2017,139,436.0,476.3
+without weather,2018,141,364.4,376.6
+without weather,2019,136,605.1,602.6
+without weather,2020,139,415.9,461.5
+without weather,2021,137,487.6,454.6
+without past yields,2013,143,598.8,564.5
+without past yields,2014,138,465.6,497.9
+without past yields,2015,144,455.7,500.7
+without past yields,2016,139,421.8,462.1
+without past yields,2017,139,432.7,512.3
+without past yields,2018,141,400.9,424.7
+without past yields,2019,136,642.1,592.7
+without past yields,2020,139,477.6,532.0
+without past yields,2021,137,451.4,493.4
